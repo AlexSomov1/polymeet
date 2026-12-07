@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useDecideApplication, useMeetingApplications } from "@/features/applications/hooks";
 import { useMeeting } from "@/features/meetings/hooks";
@@ -7,10 +8,11 @@ export function ApplicationsDialog({ meetingId, onClose }: { meetingId: number; 
   const applications = useMeetingApplications(meetingId);
   const decision = useDecideApplication();
   const meeting = useMeeting(meetingId).data;
+  const [openedAt] = useState(Date.now);
   const queryClient = useQueryClient();
   const canMark = meeting && (meeting.status === "finished" ||
     (meeting.status === "published" &&
-      Date.now() >= new Date(meeting.starts_at).getTime() + meeting.duration_minutes * 60_000));
+      openedAt >= new Date(meeting.starts_at).getTime() + meeting.duration_minutes * 60_000));
   const attendance = useMutation({
     mutationFn: (mark: { application_id: number; present: boolean }) =>
       apiPut<void>(`/meetings/${meetingId}/attendance`, mark),
